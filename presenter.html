@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AuditForge — Presenter Console</title>
+<style>
+:root{ --bg:#0a0a0f; --panel:#13131b; --panel2:#171722; --line:rgba(255,255,255,.12); --txt:#ECECF1; --txt2:#9AA0AE;
+  --gold:#FFE15A; --emerald:#4ADE80; --sky:#46C6FF; --key:#E3A977; --trans:#BBA6EA; --mono-fs:23px; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+html,body{ height:100%; }
+body{ background:var(--bg); color:var(--txt); font-family:'Segoe UI','Inter',system-ui,sans-serif; overflow:hidden; }
+button{ font:inherit; color:var(--txt); background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:7px 12px; cursor:pointer; user-select:none; }
+button:hover{ border-color:var(--gold); color:#fff; }
+button.on{ background:var(--gold); color:#1a1407; border-color:var(--gold); }
+button:disabled{ opacity:.35; cursor:default; }
+.svc{ color:var(--gold); font-weight:600; } .tech{ color:var(--emerald); font-weight:600; }
+.num{ color:var(--sky); font-weight:700; } .key{ color:var(--key); font-weight:600; }
+
+#app{ display:flex; flex-direction:column; height:100vh; }
+.filmstrip{ display:flex; gap:5px; padding:7px 10px; overflow-x:auto; background:linear-gradient(180deg,#101017,#0c0c12);
+  border-bottom:1px solid var(--line); flex:0 0 auto; scrollbar-width:thin; }
+.tb{ flex:0 0 auto; display:flex; align-items:center; gap:6px; padding:5px 9px; border-radius:7px; cursor:pointer;
+  background:var(--panel); border:1px solid var(--line); border-left:3px solid #3a3a46; white-space:nowrap; font-size:12px; color:var(--txt2); }
+.tb b{ font:700 11px/1 'Consolas',monospace; color:#fff; }
+.tb:hover{ color:#fff; border-color:var(--gold); }
+.tb.cur{ border-left-color:var(--gold); color:#fff; background:#1c1c26; }
+.tb.demo b{ color:var(--gold); }
+
+main{ flex:1 1 auto; display:grid; grid-template-columns:1fr 1fr; min-height:0; }
+.col{ display:flex; flex-direction:column; min-height:0; min-width:0; }
+.col.left{ border-right:1px solid var(--line); }
+.lab{ flex:0 0 auto; padding:6px 14px; font:700 11px/1 'Consolas',monospace; letter-spacing:1.4px; text-transform:uppercase;
+  color:var(--txt2); display:flex; align-items:center; gap:10px; }
+.lab .dot{ width:8px; height:8px; border-radius:50%; background:#ff5a5a; box-shadow:0 0 8px #ff5a5a; }
+.lab .grow{ flex:1 1 auto; }
+.stagewrap{ flex:1 1 auto; min-height:0; background:#000; position:relative; overflow:hidden; }
+/* render the deck at true 1920x1080 and scale-to-fit, so the live view is a crisp, proportional miniature */
+#live{ position:absolute; top:50%; left:50%; width:1920px; height:1080px; border:0; display:block;
+  pointer-events:none; background:#000; transform-origin:center center; transform:translate(-50%,-50%) scale(0.3); }
+
+.mono{ flex:1 1 auto; overflow-y:auto; padding:14px 22px 50px; font-size:var(--mono-fs); line-height:1.5; }
+.mono::-webkit-scrollbar{ width:12px; } .mono::-webkit-scrollbar-thumb{ background:#2a2a36; border-radius:6px; }
+.mono .para{ margin:0 0 14px; } .mono .sent{ margin:0 0 9px; padding-left:13px; border-left:2px solid rgba(255,255,255,.08); }
+.mono .sent.first{ font-weight:700; color:#fff; font-size:1.05em; }
+.mono .li{ margin:6px 0; padding-left:4px; } .mono .li .mark{ color:var(--gold); font-weight:800; margin-right:5px; }
+.mono .direction{ font-size:.8em; color:var(--txt2); font-style:italic; background:rgba(255,255,255,.04);
+  border:1px dashed var(--line); border-radius:8px; padding:5px 11px; margin:9px 0; display:inline-block; }
+.mono .transition{ position:relative; margin:13px 0 6px; padding:8px 14px 8px 31px; border-left:3px solid var(--trans);
+  background:rgba(187,166,234,.10); border-radius:0 9px 9px 0; color:var(--trans); font-style:italic; }
+.mono .transition::before{ content:"\21AA"; position:absolute; left:11px; top:8px; font-style:normal; font-weight:800; }
+.mono .transition .svc,.mono .transition .tech,.mono .transition .num,.mono .transition .key{ font-style:normal; }
+.mono .tline{ margin:3px 0; }
+
+footer{ flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:9px 12px; background:linear-gradient(180deg,#0c0c12,#101017);
+  border-top:1px solid var(--line); flex-wrap:wrap; }
+footer .grow{ flex:1 1 auto; }
+.counter{ font:700 15px/1 'Consolas',monospace; padding:0 6px; min-width:74px; text-align:center; }
+.counter b{ color:var(--gold); font-size:20px; }
+.clock,.timer{ font:600 14px/1 'Consolas',monospace; color:var(--txt2); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+.timer.run{ color:var(--emerald); border-color:rgba(74,222,128,.4); }
+.big{ font-size:16px; padding:9px 15px; font-weight:700; }
+.demobar{ display:flex; align-items:center; gap:6px; background:rgba(255,225,90,.08); border:1px solid rgba(255,225,90,.3); border-radius:10px; padding:5px 9px; }
+.demobar .dl{ font:700 12px/1 'Consolas',monospace; color:var(--gold); letter-spacing:1px; }
+.demobar .vt{ font:600 12px/1 'Consolas',monospace; color:var(--txt2); min-width:88px; text-align:center; }
+.spd{ padding:5px 8px; font-size:13px; }
+.hide{ display:none !important; }
+.hintbar{ font-size:12px; color:var(--txt2); padding:0 6px; }
+.tb.edited::after{ content:"✎"; color:var(--emerald); margin-left:5px; font-size:11px; }
+.editwrap{ flex:1 1 auto; display:flex; flex-direction:column; min-height:0; padding:10px 16px 12px; }
+.editwrap textarea{ flex:1 1 auto; width:100%; resize:none; background:#0e0e15; color:#ECECF1; border:1px solid var(--line);
+  border-radius:10px; padding:12px 14px; font-family:'Segoe UI','Inter',system-ui,sans-serif; font-size:calc(var(--mono-fs) * 0.84); line-height:1.55; }
+.editwrap textarea:focus{ outline:none; border-color:var(--gold); }
+.ebtns{ display:flex; align-items:center; gap:8px; margin-top:9px; flex-wrap:wrap; }
+.ebtns #esave{ background:var(--emerald); color:#0a1a0f; border-color:var(--emerald); }
+</style>
+</head>
+<body>
+<script src="/presenter-data.js"></script>
+<script src="/mono-render.js"></script>
+<div id="app">
+  <div class="filmstrip" id="film"></div>
+  <main>
+    <div class="col left">
+      <div class="lab"><span class="dot"></span> Your live view <span class="grow"></span><span class="hintbar">same deck the jury sees · synced</span></div>
+      <div class="stagewrap"><iframe id="live" src="/?role=live" title="live deck"></iframe></div>
+    </div>
+    <div class="col">
+      <div class="lab">Say this <span class="grow"></span><span id="curlab" class="hintbar"></span>
+        <button class="spd" id="edit">✏ Edit</button>
+        <button class="spd" id="fdec">A−</button><button class="spd" id="finc">A+</button></div>
+      <div class="mono" id="mono"></div>
+      <div class="editwrap hide" id="editwrap">
+        <textarea id="eta" spellcheck="true" placeholder="Edit this slide's script…"></textarea>
+        <div class="ebtns">
+          <button class="big" id="esave">💾 Save</button>
+          <button id="ecancel">Cancel</button>
+          <button id="ereset">↺ Reset slide to original</button>
+          <span id="estatus" class="hintbar"></span>
+          <span class="grow"></span>
+          <span class="hintbar">Ctrl+S save · Esc cancel · edits are saved to disk</span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>
+    <button class="big" id="prev">◀ Prev</button>
+    <span class="counter"><b id="cn">1</b> / <span id="tot">35</span></span>
+    <button class="big" id="next">Next ▶</button>
+    <div class="demobar hide" id="demobar">
+      <span class="dl" id="demolabel">DEMO</span>
+      <button id="drestart" title="Restart">⏮</button>
+      <button id="dplay">▶ Play</button>
+      <span class="vt" id="vtime">0:00 / 0:00</span>
+      <button class="spd" data-r="1">1×</button><button class="spd" data-r="1.25">1.25×</button>
+      <button class="spd" data-r="1.5">1.5×</button><button class="spd" data-r="2">2×</button>
+    </div>
+    <span class="grow"></span>
+    <span class="timer" id="timer" title="Talk timer — click start/pause, double-click reset">⏱ 00:00</span>
+    <span class="clock" id="clock">--:--</span>
+    <button id="black" title="Black the projector (B)">⬛ Black</button>
+    <button class="big on" id="open">⧉ Open Audience</button>
+  </footer>
+</div>
+<script>
+(function () {
+  var DATA = window.PRESENTER_DATA || { slides: [], total: 0 };
+  var SLIDES = DATA.slides, TOTAL = SLIDES.length;
+  var bc; try { bc = new BroadcastChannel('auditforge_present'); } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var idx = 0, black = false, audWin = null, editing = false, edits = {}, wantPlay = false;
+  $('tot').textContent = TOTAL;
+  function effRaw(i) { return (edits[i] != null) ? edits[i] : SLIDES[i].raw; }
+  function renderMonoFor(i) { var s = SLIDES[i]; return window.renderMono ? window.renderMono(effRaw(i), s.o, s.c) : s.mono; }
+
+  function send(m) { try { bc && bc.postMessage(m); } catch (e) {} }
+  function nav(i, animate) { if (i < 0 || i >= TOTAL) return; setIdx(i); send({ cmd: 'goto', index: i, animate: !!animate }); }
+
+  // scale the embedded 1920x1080 deck down to fit its frame (crisp, proportional)
+  function fitLive() {
+    var live = $('live'), w = live && live.parentElement; if (!w) return;
+    var s = Math.min(w.clientWidth / 1920, w.clientHeight / 1080);
+    live.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+  window.addEventListener('resize', fitLive);
+  $('live').addEventListener('load', fitLive);
+  fitLive(); setTimeout(fitLive, 300); setTimeout(fitLive, 1200);
+
+  // jump bar
+  var film = $('film');
+  SLIDES.forEach(function (s, i) {
+    var t = document.createElement('div'); t.className = 'tb' + (s.isDemo ? ' demo' : ''); t.dataset.i = i;
+    t.innerHTML = '<b>' + s.badge + '</b> ' + s.title; t.title = s.label;
+    t.onclick = function () { nav(i, false); };
+    film.appendChild(t);
+  });
+
+  function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+
+  function setIdx(i) {
+    if (i < 0 || i >= TOTAL) return;
+    idx = i;
+    var s = SLIDES[i];
+    if (editing) closeEditor();
+    wantPlay = !!s.isDemo; // demo slides auto-play on the projector; keep them playing
+    $('cn').textContent = i + 1;
+    $('curlab').textContent = s.label + (edits[i] != null ? '  ·  ✎ edited' : '');
+    $('mono').innerHTML = renderMonoFor(i); $('mono').scrollTop = 0;
+    var db = $('demobar');
+    if (s.isDemo) { db.classList.remove('hide'); $('demolabel').textContent = '▶ ' + s.title.toUpperCase(); }
+    else db.classList.add('hide');
+    [].forEach.call(film.children, function (c, k) { c.classList.toggle('cur', k === i); });
+    var cur = film.children[i]; if (cur) cur.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    $('prev').disabled = i === 0; $('next').disabled = i === TOTAL - 1;
+    startTimerIfNeeded();
+  }
+
+  // receive deck state (source of truth = the deck)
+  function onState(d) {
+    if (!d) return;
+    // a deck just mounted (the initial live frame, or the audience window opening mid-talk):
+    // push it to OUR current slide so it can never drag the show back to slide 1.
+    if (d.evt === 'hello') send({ cmd: 'goto', index: idx, animate: false });
+    // NOTE: the panel owns the slide index; we deliberately ignore deck 'state' so two
+    // deck windows can never fight each other out of sync.
+  }
+  if (bc) bc.onmessage = function (e) { onState(e.data); };
+  window.addEventListener('message', function (e) { onState(e.data); });
+
+  // navigation — single source of truth: absolute "go to slide N"
+  $('next').onclick = function () { nav(idx + 1, true); };
+  $('prev').onclick = function () { nav(idx - 1, true); };
+  $('black').onclick = function () { black = !black; $('black').classList.toggle('on', black); $('black').textContent = black ? '⬛ Blacked' : '⬛ Black'; send({ cmd: 'black', on: black }); };
+
+  // audience window
+  $('open').onclick = function () {
+    if (audWin && !audWin.closed) { audWin.focus(); send({ cmd: 'hello' }); return; }
+    audWin = window.open('/?role=audience', 'auditforge_audience', 'width=1280,height=800');
+    $('open').classList.remove('on'); $('open').textContent = '⧉ Audience ✓';
+    setTimeout(function () { send({ cmd: 'goto', index: idx, animate: false }); }, 1000);
+  };
+
+  // demo controls — drive the PROJECTOR (audience) video directly: one decoder, no race
+  function audVideo() { try { return (audWin && !audWin.closed) ? audWin.document.querySelector('video') : null; } catch (e) { return null; } }
+  function playVid(v) { v.play().catch(function () { v.muted = true; v.play().catch(function () {}); }); }
+  $('dplay').onclick = function () { var v = audVideo(); if (!v) return; if (v.paused) { wantPlay = true; playVid(v); } else { wantPlay = false; v.pause(); } };
+  $('drestart').onclick = function () { var v = audVideo(); if (!v) return; v.currentTime = 0; wantPlay = true; playVid(v); };
+  [].forEach.call(document.querySelectorAll('.demobar .spd'), function (b) { b.onclick = function () { var v = audVideo(), r = parseFloat(b.dataset.r); if (v) v.playbackRate = r; markSpeed(r); }; });
+  function markSpeed(r) { [].forEach.call(document.querySelectorAll('.demobar .spd'), function (b) { b.classList.toggle('on', parseFloat(b.dataset.r) === r); }); }
+  setInterval(function () {
+    if (!SLIDES[idx] || !SLIDES[idx].isDemo) return;
+    var v = audVideo();
+    if (!v) { $('vtime').textContent = 'open audience ↗'; return; }
+    $('vtime').textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+    $('dplay').textContent = v.paused ? '▶ Play' : '⏸ Pause';
+  }, 500);
+
+  // ── edit the current slide's script (persisted to disk) ──
+  function refreshEdited() { [].forEach.call(film.children, function (c, k) { c.classList.toggle('edited', edits[k] != null); }); }
+  function openEditor() { editing = true; $('eta').value = effRaw(idx); $('mono').classList.add('hide'); $('editwrap').classList.remove('hide'); $('edit').classList.add('on'); $('estatus').textContent = ''; $('eta').focus(); }
+  function closeEditor() { editing = false; $('editwrap').classList.add('hide'); $('mono').classList.remove('hide'); $('edit').classList.remove('on'); }
+  // patch = {index,text} also written back into the master monologue .md
+  function persist(patch, cb) {
+    fetch('/__save_mono', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ edits: edits, patch: patch }) })
+      .then(function (r) { return r.json(); }).then(function (j) { cb && cb(j && j.ok); }).catch(function () { cb && cb(false); });
+  }
+  $('edit').onclick = function () { if (editing) closeEditor(); else openEditor(); };
+  $('ecancel').onclick = closeEditor;
+  $('esave').onclick = function () {
+    var v = $('eta').value, i = idx;
+    if (v.trim() === SLIDES[i].raw.trim()) delete edits[i]; else edits[i] = v;
+    refreshEdited();
+    persist({ index: i, text: v }, function (ok) { $('estatus').textContent = ok ? 'saved — panel + master script ✓' : 'save failed — is the dev server running?'; });
+    closeEditor(); setIdx(i);
+  };
+  // reset reverts both the override AND the master .md section to the build-time text
+  $('ereset').onclick = function () { var i = idx; delete edits[i]; refreshEdited(); persist({ index: i, text: SLIDES[i].raw }); closeEditor(); setIdx(i); };
+  $('eta').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeEditor(); }
+    else if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'Enter')) { e.preventDefault(); $('esave').click(); }
+  });
+
+  // font size
+  function setFs(v) { v = Math.max(15, Math.min(42, v)); document.documentElement.style.setProperty('--mono-fs', v + 'px'); }
+  $('finc').onclick = function () { setFs(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mono-fs')) + 2); };
+  $('fdec').onclick = function () { setFs(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--mono-fs')) - 2); };
+
+  // timer + clock
+  var timer = $('timer'), timerRun = false, startTs = 0, elapsed = 0;
+  function startTimerIfNeeded() { if (!timerRun && startTs === 0) { startTs = Date.now(); timerRun = true; timer.classList.add('run'); } }
+  timer.onclick = function () { if (timerRun) { timerRun = false; timer.classList.remove('run'); } else { startTs = Date.now() - elapsed * 1000; timerRun = true; timer.classList.add('run'); } };
+  timer.ondblclick = function () { startTs = 0; elapsed = 0; timerRun = false; timer.classList.remove('run'); timer.textContent = '⏱ 00:00'; };
+  setInterval(function () {
+    var d = new Date(); $('clock').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+    if (timerRun) { elapsed = (Date.now() - startTs) / 1000; timer.textContent = '⏱ ' + ('0' + Math.floor(elapsed / 60)).slice(-2) + ':' + ('0' + Math.floor(elapsed % 60)).slice(-2); }
+  }, 500);
+
+  // keyboard (panel is the single control point)
+  var jb = '';
+  document.addEventListener('keydown', function (e) {
+    var tn = (e.target && e.target.tagName) || '';
+    if (editing || /^(input|textarea|select)$/i.test(tn)) return; // don't drive the deck while editing the script
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nav(idx + 1, true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); nav(idx - 1, true); }
+    else if (e.key === 'Home') { nav(0, false); }
+    else if (e.key === 'End') { nav(TOTAL - 1, false); }
+    else if (e.key === 'b' || e.key === 'B') { $('black').click(); }
+    else if (e.key === 'p' || e.key === 'P') { $('dplay').click(); }
+    else if (e.key >= '0' && e.key <= '9') { jb += e.key; clearTimeout(window._jb); window._jb = setTimeout(function () { jb = ''; }, 1200); }
+    else if (e.key === 'Enter' && jb) { nav(parseInt(jb, 10) - 1, false); jb = ''; }
+  });
+
+  setIdx(0);
+  // load any saved edits from disk, then re-render
+  fetch('/console-edits.json').then(function (r) { return r.json(); }).then(function (e) { edits = e || {}; refreshEdited(); setIdx(idx); }).catch(function () {});
+  // push our position to the live frame once it has mounted (belt-and-suspenders with the hello handshake)
+  setTimeout(function () { send({ cmd: 'goto', index: idx, animate: false }); }, 1500);
+})();
+</script>
+</body>
+</html>

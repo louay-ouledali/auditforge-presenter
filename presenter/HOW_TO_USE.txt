@@ -1,0 +1,85 @@
+==========================================================================
+  AUDITFORGE — PRESENTER CONSOLE   (drives the REAL animated React deck)
+==========================================================================
+
+WHAT IT IS
+  Your laptop shows a control panel; the projector shows the real, fully
+  animated presentation (node map, motion, demos — everything).
+  Left half  = a LIVE copy of the exact deck the jury sees (in sync).
+  Right half = the exact words to say for that slide (anchors + transitions).
+  Top strip  = every slide — click one to jump straight to it.
+  Both the projector deck and your live copy are the SAME React app, kept
+  in sync; nothing is a screenshot.
+
+  The slide auto-scales to the projector, so you do NOT match resolutions —
+  just EXTEND the display (Win + P -> Extend).
+
+--------------------------------------------------------------------------
+START IT
+--------------------------------------------------------------------------
+  Double-click   START_PRESENTER.bat
+     -> a black command window stays open (that's the engine — leave it),
+     -> your browser opens the CONTROL PANEL automatically.
+  Use Google Chrome or Edge. If the browser opens a different page, go to
+  the address it printed and add  /presenter.html   (e.g.
+  http://localhost:5173/presenter.html ).
+
+--------------------------------------------------------------------------
+SET UP THE TWO SCREENS  (once, before the jury comes in)
+--------------------------------------------------------------------------
+  1. Plug in HDMI.  Press  Win + P  ->  "Extend".
+  2. In the console, click  "⧉ Open Audience"  (top-right). A new tab/window
+     opens showing the full deck.
+  3. Drag that window onto the PROJECTOR, click it, press  F  (full screen).
+  4. Click back on the CONTROL PANEL on your laptop. You're ready to present.
+
+  If a slide ever looks out of sync, press  ←  then  →  once (re-pushes it),
+  or just click its thumbnail in the top strip.
+
+--------------------------------------------------------------------------
+DRIVE THE TALK   (all from the laptop panel)
+--------------------------------------------------------------------------
+  ->  / Space / PageDown ....... advance (same 2-press node-map flow as normal)
+  <-  / PageUp ................. back
+  Home / End .................. first / last slide
+  Click a thumbnail ........... jump straight to that slide (instant, no map)
+  Type a number + Enter ....... jump to that slide number
+  B ........................... black out the projector (toggle)
+  A- / A+ (top-right) ......... shrink / grow the script text
+  ⏱ timer (bottom) ........... click = start/pause,  double-click = reset
+
+--------------------------------------------------------------------------
+DEMOS  (Benchmark Studio / Mission Control / Report Studio)
+--------------------------------------------------------------------------
+  On a demo slide a yellow DEMO bar appears:
+     ▶ Play / ⏸ Pause   (or press P)     ⏮ restart
+     1× · 1.25× · 1.5× · 2×   -> speed the demo up to save time
+  The video plays on the projector AND in your live view, independently, so
+  clicking back to the control panel will NOT pause what the jury sees.
+
+--------------------------------------------------------------------------
+EDIT THE SCRIPT LIVE  (saved to disk, survives restarts)
+--------------------------------------------------------------------------
+  On the "Say this" panel, click  ✏ Edit  to tweak the wording for the
+  current slide. Click  💾 Save  (or Ctrl+S) — it writes to
+  monologue/console-edits.json and re-applies the colours/transitions.
+  Esc or Cancel discards. ↺ "Reset slide to original" reverts that slide.
+  Edited slides show a ✎ mark in the top strip. Edits persist even if you
+  close everything and re-run START_PRESENTER.bat (it's a real file on disk).
+  (Edits change the spoken-script panel only, not the slide on the projector.)
+
+  Saving also writes the change back into the MASTER script
+  (monologue/AuditForge_brief_monologue.md) — only that one section's text is
+  replaced, nothing else is touched — so when you regenerate the memorization
+  PDF / audio / talking points, they include your edits too. ↺ Reset puts both
+  the panel and the master section back to the original wording.
+
+--------------------------------------------------------------------------
+NOTES
+--------------------------------------------------------------------------
+  * The deck still works on its own (open the page without the console and
+    use the arrow keys) — the console is an optional cockpit on top of it.
+  * If you edit the spoken script later, re-run:  node build-presenter.cjs
+  * Tip: run one full rehearsal with any HDMI screen tonight to get the
+    Extend -> Open Audience -> drag -> F flow into muscle memory.
+==========================================================================
