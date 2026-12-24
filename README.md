@@ -6,6 +6,10 @@
 
 <p align="center"><b>An animated React slide deck for AuditForge, with a dual-screen presenter console.</b></p>
 
+<p align="center">
+  <a href="https://louay-ouledali.web.app/projects/auditforge"><img src=".github/live-presentation.svg" alt="Watch the live presentation" width="380"></a>
+</p>
+
 ---
 
 ## Overview
@@ -63,8 +67,8 @@ src/              deck app — slides, node map, video slide, state machine
 public/           static assets, demo videos, generated presenter data
 presenter.html    presenter console (Vite entry)
 presenter/        launcher (START_PRESENTER.bat) + how-to
-monologue/        speaker notes (source of the presenter panel)
-build-presenter.cjs  regenerates public/presenter-data.js from the notes
+build-presenter.cjs  regenerates public/presenter-data.js from speaker notes
+                     (needs your own monologue/ folder, not included)
 ```
 
 ---

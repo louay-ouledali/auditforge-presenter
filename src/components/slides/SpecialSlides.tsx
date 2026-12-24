@@ -599,7 +599,7 @@ export function MethodologySlide() {
         transition={{ delay: 1.15, duration: 0.5 }}
       >
         <span style={{ fontSize: 17, fontWeight: 600, color: '#FFE600', fontStyle: 'italic' }}>
-          ~85 400 LOC · 25 routers · 234 endpoints · 42 packs · 13 services — shipped end-to-end in 4 months.
+          ~85 400 LOC · 25 routers · 234 endpoints · 42 packs · 14 services — shipped end-to-end in 4 months.
         </span>
       </motion.div>
     </div>
